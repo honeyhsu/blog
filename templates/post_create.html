@@ -1,0 +1,35 @@
+{% extends 'components/base.html' %}
+
+{% block title %} Post Create {% endblock %}
+
+{% block body %} 
+
+    <h1 class="text-center">Post Create Form</h1>
+    <form action="/post/create/{{page}}/" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" id="title">    
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Category Description</label>
+            <textarea class="form-control" name="description" id="description" rows="10"></textarea>   
+        </div>
+        <div class="mb-3">
+            <label for="iamge" class="form-label">Image</label>
+            <input type="file" name="image" class="form-control" id="image">  
+        </div>
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <select name="category" id="category" class="form-control">
+              {% for category in categories %}
+              <option value="{{category.id}}">{{category.name}}</option>
+              {% endfor %}
+            </select>   
+        </div>
+        
+        <button type="submit" class="btn btn-success">Create</button>
+    </form>
+
+
+{% endblock %}

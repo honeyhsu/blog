@@ -1,0 +1,73 @@
+{% extends 'components/base.html' %}
+{% load static %}
+{% block title %} Home {% endblock %}
+
+{% block body %}  
+{% load humanize %}
+<h1 class="text-center text-secondary">  Display Posts</h1>
+{% if request.user.is_superuser or request.user.is_staff %}
+<a href="/post/create/home/" class="btn btn-success ">+ Add New Post</a>
+{%endif%}
+<div class="row mt-5">  
+    {% for post in posts %}
+    <div class="col-3"> 
+    <div class="card" style="width: 18rem;">
+        <img src="{% if post.image %}{{post.image.url}}{% else %} {% static 'images/banana_juice.jpg' %} {% endif %}" class="card-img-top" alt="{{post.title}}">
+        <div class="card-body">
+        <h5 class="card-title">{{post.title}}</h5>
+        <p class="card-text">{{post.description}}</p>
+        <p class="card-text">{{post.created_at | naturaltime}}</p>
+        <a class="btn btn-warning" href="/post/details/{{post.id}}/">Details</a>
+         {% if request.user.id == post.creator.id %}  
+      <td class="text-center">
+        <a class="btn btn-warning" href="/post/update/{{post.id}}/home/">Update</a>
+        <a class="btn btn-danger" href="/post/delete/{{post.id}}/home/">Delete</a>
+      </td>
+      {% endif %}       
+    </div> 
+    </div> 
+    </div> 
+    {% endfor %}
+</div> 
+
+  {% if posts.has_other_pages %}
+  <div style="display: flex; justify-content: center;" class="mt-4">
+  <nav aria-label="Topics pagination" class="mb-4">
+  <ul class="pagination">
+  {% if posts.has_previous %}
+  <li class="page-item">
+  <a class="page-link" href="?page={{ posts.previous_page_number }}">Previous</a>
+  </li>
+  {% else %}
+  <li class="page-item disabled">
+  <span class="page-link">Previous</span>
+  </li>
+  {% endif %}
+  {% for page_num in posts.paginator.page_range %} 
+  {% if posts.number == page_num %}
+  <li class="page-item active">
+  <span class="page-link">
+  {{ page_num }}
+  </span>
+  </li>
+  {% else %}
+  <li class="page-item">
+  <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+  </li>
+  {% endif %}
+  {% endfor %}
+  {% if posts.has_next %}
+  <li class="page-item">
+  <a class="page-link" href="?page={{ posts.next_page_number }}">Next</a>
+  </li>
+  {% else %}
+  <li class="page-item disabled">
+  <span class="page-link">Next</span>
+  </li>
+  {% endif %}
+  </ul>
+  </nav>
+  </div>
+  {% endif %}
+
+{% endblock %}

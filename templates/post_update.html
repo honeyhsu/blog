@@ -1,0 +1,36 @@
+{% extends 'components/base.html' %}
+
+{% block title %} Post Update {% endblock %}
+
+{% block body %} 
+<div class="container my-5">
+  <h1 class="text-center">Welcome to Blog Update Page.</h1>
+  <form action="/post/update/{{post.id}}/{{page}}/" method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+      <div class="mb-3">
+        <label for="title" class="form-label">Title </label>
+        <input type="text" name="title" value="{{post.title}}" class="form-control" id="title">    
+      </div>
+      <div class="mb-3">
+        <label for="description" class="form-label">Category Description</label>
+        <textarea class="form-control" name="description" id="description" rows="3">{{post.description}}</textarea>   
+      </div>
+      <div class="mb-3">
+        <label for="image" class="form-label">Choose Image</label>
+        <input type="file" class="form-control" id="image" name="image">
+        <img src="{% if post.image %}{{post.image.url}}{% endif %}" alt="{{post.title}}" style="width: 100px;">    
+      </div>
+      <div class="mb-3">
+          <label for="category" class="form-label">Category</label>
+            <select name="category" id="category" class="form-control">
+              {% for category in categories %}
+              <option value="{{category.id}}" {% if category.id == post.category.id %} selected {% endif %}> {{category.name}} </option>
+              {% endfor %}
+            </select>   
+      </div>
+      
+      <button type="submit" class="btn btn-success">Update</button>
+  </form>
+</div>
+    
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'components/base.html' %}
+
+{% block title %} Category Delete {% endblock %}
+
+{% block body %} 
+      
+<form method="POST" action="/category/delete/{{category.id}}/">
+    {% csrf_token %}
+    <div class="modal-dialog">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">{{category.name}}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <p>{{category.description}}</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" onclick="window.location.href='/category/list/'" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Delete</button>
+        </div>
+        </div>
+    </div>
+</form>
+
+    
+{% endblock %}

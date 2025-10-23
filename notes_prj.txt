@@ -1,0 +1,216 @@
+Date: 7-8-2025
+---------------
+python -m django startproject blog
+
+cd blog
+python manage.py migrate
+python manage.py runserver
+(done pyan paw lar yin sat lote)
+
+ctrl + C 
+
+python manage.py startapp myblog
+settings.py (app name(myblog) ကို declare လုပ်ပါ)
+
+mkdir templates 
+
+settings.py (
+    import os
+    "DIRS:[os.path.join(BASE_DIR,'templates')]
+    ) ကို declare လုပ်ပါ
+
+mkdir media
+
+settings.py => အောက်ကစာကို ထည့်ပါ 
+MEDIA_URL = 'media/'
+MEDIA_ROOT = os.path.join(BASE_DIR,'media')
+
+urls.py => အောက်ကစာကို ထည့်ပါ 
+    1) import သွင်းရန်
+        from django.conf import settings
+        from django.conf.urls.static import static
+
+    2) path ထည့်ရန်
+        urlpatterns = [
+            path('admin/', admin.site.urls),
+            path('',views.Index),
+            path('main/',include('miniapp.urls')),   
+        ]+static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) => ထည့်ရန်
+
+python manage.py createsuperuser
+    Username : admin
+    Email : admin@gmail.com
+    Password : superuser, confirm Password : superuser
+
+templates ထည့်မှာ => index.html ဆောက်ပါ
+views.py => 
+def Index(request):
+    return render(request,'index.html')
+
+urls.py =>
+from myblog import views
+path('',views.Index),
+
+--------------------------------------------------------------------------
+
+MVT(models, views, templates)
+views <= urls => templates
+
+1) models.py => 
+
+from django.db import models
+from datetime import datetime =>
+
+# Create your models here.
+class CategoryModel(models.Model):
+    name = models.CharField(max_length=200)
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True) => ထည့်တဲ့ရက် auto ပေါ်ပေး
+    updated_at = models.DateTimeField(auto_now=True) => ပြင်တဲ့ရက် auto ပေါ်ပေး
+
+    def __str__(self):
+        return self.name
+    
+    class Meta(): => Admin panel မှာ Model Name ပေါ်ပေးချင်ရင်
+        verbose_name = 'Category'
+        verbose_name_plural = 'Categories'
+
+class PostModel(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    image = models.ImageField(upload_to='image')
+    category = models.ForeignKey(CategoryModel,on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return self.name
+    
+    class Meta():
+        verbose_name = 'Post'
+        verbose_name_plural = 'Posts'
+
+
+category_list.html
+category_create.html
+category_update.html
+category_delete.html
+
+post_list.html
+post_create.html
+post_update.html
+post_delete.html
+
+-----------------------============-------------------------------------
+    1. python manage.py makemigrations         
+    2. python manage.py migrate app name ထည့်ပါ 
+        (no change detected ဖြစ်နေရင် python manage.py )
+        eg;   python manage.py migrate myblog
+
+admin.py =>
+models ထဲမှာရေးတာကို admin panel မှာမြင်ချင်ရင် admin.py ထည့်မှာ အောက်ပါအတိုင်းထည့်ပါ
+    eg; from appname(myblog).models import *
+         admin.site.register(Modelname)
+
+- CategoryModel
+- PostModel
+
+
+def PostUpdate(request,pk):
+    categories = CategoryModel.objects.all()
+    post = PostModel.objects.get(id=pk)
+    old_image = post.image
+
+    if request.method == 'GET':
+        return render(request,'post_update.html',{"post":post,"categories":categories})
+    if request.method == 'POST':
+        post.title = request.POST.get('title')
+        post.description = request.POST.get('description')        
+        post.category_id = request.POST.get('category')
+
+        new_image = request.FILES.get('image')
+        if new_image:
+            if old_image and os.path.isfile(old_image.path):
+                os.remove(old_image.path)
+            post.image = new_image
+
+        post.save()
+        return redirect('/post/list/')
+
+
+
+if post.image:
+            if os.path.isfile(post.image.path):
+                os.remove(post.image.path)
+
+
+-------------
+Date: 19-8-2025
+
+Permistion Active => account enter or not
+Staff =>
+
+post = PostModel.objects.get(id=pk)
+   if request.method == 'GET': 
+        return render(request,'post_details.html',{"post":post})
+------------------------\
+Date : 20-8-2025
+-------------------
+
+Login message
+1) settings.py မှာ ထည့် 
+2) base.html 
+
+request.user => လက်ရှိ user ကိုပြောတာ
+
+objects.=>
+objects.create 
+objects.all
+objects.filter
+objects.get
+
+settings.py=> အချိန်မမှန်ရင်ပြင်ရန် 
+TIME_ZONE = 'Asia/Yangon' 
+
+settings.py =>
+# Application definition
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'myblog',
+    'django.contrib.humanize', =>
+]
+
+index.html =>
+{% block body %}  
+{% load humanize %} =>
+<h1 class="text-center text-secondary"> >> All Posts</h1>
+
+<a href="/post/create/" class="btn btn-success ">+ Add New Post</a>
+<div class="row mt-5">  
+    {% for post in posts %}
+    <div class="col-3"> 
+    <div class="card" style="width: 18rem;">
+        <img src="{% if post.image %}{{post.image.url}}{% endif %}" class="card-img-top" alt="{{post.title}}">
+        <div class="card-body">
+        <h5 class="card-title">{{post.title}}</h5>
+        <p class="card-text">{{post.description}}</p>
+        <p class="card-text">{{post.created_at | naturalday}}</p> =>  naturaltime
+
+-------------------------------->>>>>>>>>
+Date: 4-8-2025
+-------------->>>>>
+Forgot Password =>
+login page =>if forgot => email page => reset page => login page ==>
+
+change_password.html => page
+current Password
+new password 
+change
+
+

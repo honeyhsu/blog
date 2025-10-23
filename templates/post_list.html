@@ -1,0 +1,52 @@
+{% extends 'components/base.html' %}
+{% load static %}
+{% block title %} Post List {% endblock %}
+
+{% block body %} 
+
+  <h1 class="text-center mb-5">Post List</h1>
+  {% if request.user.is_superuser or request.user.is_staff %}
+   <button class="btn btn-success" onclick="window.location.href='/post/create/postlist/'">+ Add New Post</button>
+   {%endif%}
+  <table class="table table-bordered mt-5">
+  <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Title</th>
+        <th scope="col">Image</th>
+        <th scope="col">Description</th>
+        <th scope="col">Creator</th>
+        <th scope="col">Category</th>
+        <th scope="col">Is Active</th>
+        <th scope="col">Action</th>       
+    </tr>
+  </thead>
+  <tbody>
+    {% for post in posts %}
+    <tr>
+      <th scope="row">{{forloop.counter}}</th>
+      <td>{{post.title}}</td>
+      <td> <img src="{% if post.image %}{{post.image.url}} {% else %} {% static 'images/banana_juice.jpg' %}{% endif %}" alt="{{post.title}}" style="width: 100px;"></td>
+      <td>{{post.description}}</td>
+      <td>{{post.creator.username}}</td>
+      <td>{{post.category}}</td>
+      <td>
+        {% if post.is_active %}
+        <a href="/post/deactivate/{{post.id}}/" class="btn btn-danger">Deactivate</a>
+        {% else %}
+        <a href="/post/activate/{{post.id}}/" class="btn btn-success">Activate</a>
+        {% endif %}
+      </td>    
+     {% if request.user.id == post.creator.id %}  
+      <td class="text-center">
+        <a class="btn btn-warning " href="/post/update/{{post.id}}/postlist/">Update</a>
+        <a class="btn btn-danger mt-3" href="/post/delete/{{post.id}}/postlist/">Delete</a> 
+        <a class="btn btn-success mt-3" href="/post/details/{{post.id}}/">Detail</a>
+        {% endif %}
+      </td>      
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
